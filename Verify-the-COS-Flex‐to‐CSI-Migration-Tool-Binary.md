@@ -2,7 +2,7 @@
 
 This guide describes how to verify the authenticity and integrity of the `cos-flex-to-csi` migration tool binary using a cryptographic signature. Verification confirms that the binary has not been tampered with and was produced by the expected source.
 
-Two methods are supported: **cosign** and **openssl**. Both methods require the public key (`migration-tool.pub`) and the `.cosign.sig` signature file that are distributed alongside each release binary.
+Two methods are supported: **cosign** and **openssl**. Both methods require the public key (`migration-tool.pub`) and the `.cosign.sig` signature file distributed alongside each release binary.
 
 ---
 
@@ -78,46 +78,25 @@ Verify the installation:
 openssl version
 ```
 
-### Step 1 — Decode the Base64-encoded signature
-
-The `.cosign.sig` file is Base64-encoded. Decode it first to produce a raw binary signature file:
-
-```bash
-openssl enc -d -A -base64 \
-  -in <path_to_signature_file> \
-  -out <decoded_signature_output_file>
-```
-
-| Placeholder | Description |
-|---|---|
-| `<path_to_signature_file>` | Path to the `.cosign.sig` file |
-| `<decoded_signature_output_file>` | Output filename for the decoded signature (e.g., appending `.decoded` to the original filename is recommended for clarity) |
-
-### Step 2 — Verify the signature against the binary
+### Command
 
 ```bash
 openssl dgst -sha256 -verify <path_to_public_key> \
-  -signature <decoded_signature_output_file> \
+  -signature <path_to_signature_file> \
   -binary <path_to_binary_archive>
 ```
 
 | Placeholder | Description |
 |---|---|
 | `<path_to_public_key>` | Path to the `migration-tool.pub` public key file |
-| `<decoded_signature_output_file>` | Path to the decoded signature file produced in Step 1 |
+| `<path_to_signature_file>` | Path to the `.cosign.sig` signature file |
 | `<path_to_binary_archive>` | Path to the `.tar.gz` binary archive to verify |
 
 ### Example
 
 ```bash
-# Step 1: Decode the signature
-openssl enc -d -A -base64 \
-  -in cos-flex-to-csi-v1.0.0-linux.tar.gz.cosign.sig \
-  -out cos-flex-to-csi-v1.0.0-linux.tar.gz.cosign.sig.decoded
-
-# Step 2: Verify the binary
 openssl dgst -sha256 -verify migration-tool.pub \
-  -signature cos-flex-to-csi-v1.0.0-darwin.tar.gz.cosign.sig.decoded \
+  -signature cos-flex-to-csi-v1.0.0-darwin.tar.gz.cosign.sig \
   -binary cos-flex-to-csi-v1.0.0-darwin.tar.gz
 ```
 
